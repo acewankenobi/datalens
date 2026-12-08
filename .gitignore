@@ -1,4 +1,4 @@
-﻿# Virtual Environments
+# Virtual Environments
 venv/
 env/
 ENV/
@@ -35,3 +35,8 @@ exports/
 # OS Specific Files
 .DS_Store
 Thumbs.db
+
+# Frontend / Node
+node_modules/
+dist/
+.vite/
