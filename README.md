@@ -1,6 +1,6 @@
-# DataLens AI
+# DataLens
 
-DataLens AI is an explainable machine-learning preprocessing recommendation system. It profiles tabular datasets (`.csv` / `.xlsx`), extracts meta-features, generates candidate `ColumnTransformer` pipelines via a deterministic rule engine, benchmarks them with 5-fold cross-validation, ranks them with a multi-objective utility function, and explains the winner using TreeSHAP and a grounded narrative.
+DataLens is an explainable machine-learning preprocessing recommendation system. It profiles tabular datasets (`.csv` / `.xlsx`), extracts meta-features, generates candidate `ColumnTransformer` pipelines via a deterministic rule engine, benchmarks them with 5-fold cross-validation, ranks them with a multi-objective utility function, and explains the winner using TreeSHAP and a grounded narrative.
 
 ---
 
