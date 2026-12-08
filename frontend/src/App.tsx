@@ -143,7 +143,7 @@ export function App() {
           <div className="brand">
             <span className="brand-dot" aria-hidden="true" />
             <div>
-              <h1>DataLens AI</h1>
+              <h1>DataLens</h1>
               <p className="muted small">
                 Explainable Tabular Preprocessing &amp; Benchmarking Dashboard
               </p>

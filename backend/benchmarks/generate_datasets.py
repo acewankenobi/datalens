@@ -1,4 +1,4 @@
-"""Reproducible synthetic benchmark dataset generator for DataLens AI (M6)."""
+"""Reproducible synthetic benchmark dataset generator for DataLens (M6)."""
 
 from pathlib import Path
 import numpy as np
