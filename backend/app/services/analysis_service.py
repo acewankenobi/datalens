@@ -169,3 +169,44 @@ class AnalysisService:
             target_col=record.target_col,
             task_type=record.task_type
         )
+
+    @classmethod
+    def process_dataset(
+        cls,
+        analysis_id: str,
+        pipeline_id: Optional[str] = None
+    ) -> tuple[pd.DataFrame, PipelineBlueprint]:
+        record = cls.get_record(analysis_id)
+        if not record or not record.decision or not record.profile:
+            raise ValueError("Analysis not found or benchmark not completed.")
+
+        chosen_id = pipeline_id or record.decision.winning_pipeline_id
+        blueprint = next((c for c in record.candidates if c.id == chosen_id), None)
+        if not blueprint:
+            raise ValueError(f"Pipeline ID '{chosen_id}' not found in analysis candidates.")
+
+        numeric_cols = [c.name for c in record.profile.columns.values() if c.is_numeric]
+        categorical_cols = [c.name for c in record.profile.columns.values() if not c.is_numeric]
+
+        full_pipe = PipelineBuilder.build_pipeline(
+            blueprint=blueprint,
+            numeric_cols=numeric_cols,
+            categorical_cols=categorical_cols,
+            task_type=record.task_type
+        )
+        preprocessor = full_pipe.named_steps["preprocessor"]
+
+        X = record.df.drop(columns=[record.target_col])
+        X_trans = preprocessor.fit_transform(X)
+        if hasattr(X_trans, "toarray"):
+            X_trans = X_trans.toarray()
+
+        try:
+            raw_names = preprocessor.get_feature_names_out()
+            col_names = [str(name).split("__", 1)[-1] for name in raw_names]
+        except Exception:
+            col_names = [f"feat_{i}" for i in range(X_trans.shape[1])]
+
+        processed_df = pd.DataFrame(X_trans, columns=col_names, index=record.df.index)
+        processed_df[record.target_col] = record.df[record.target_col]
+        return processed_df, blueprint

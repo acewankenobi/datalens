@@ -1,5 +1,6 @@
 import type {
   BenchmarkResponse,
+  ProcessedPreviewResponse,
   ProfileResponse,
   RecommendationResponse,
   StatusResponse,
@@ -96,4 +97,33 @@ export async function fetchExportScript(analysisId: string): Promise<string> {
 
 export function getExportScriptUrl(analysisId: string): string {
   return `${API_BASE}/api/v1/analysis/${analysisId}/export/script`;
+}
+
+export async function fetchProcessedPreview(
+  analysisId: string,
+  pipelineId?: string,
+  limit = 10
+): Promise<ProcessedPreviewResponse> {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (pipelineId) {
+    params.set("pipeline_id", pipelineId);
+  }
+  const res = await fetch(
+    `${API_BASE}/api/v1/analysis/${analysisId}/processed/preview?${params.toString()}`
+  );
+  return handleJsonResponse(res);
+}
+
+export function getProcessedCsvUrl(
+  analysisId: string,
+  pipelineId?: string
+): string {
+  const params = new URLSearchParams();
+  if (pipelineId) {
+    params.set("pipeline_id", pipelineId);
+  }
+  const qs = params.toString();
+  return `${API_BASE}/api/v1/analysis/${analysisId}/export/processed-csv${
+    qs ? `?${qs}` : ""
+  }`;
 }

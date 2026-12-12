@@ -157,3 +157,12 @@ export interface RecommendationResponse {
   shap: ShapExplanationResult;
   explanation: LLMExplanationResult;
 }
+
+export interface ProcessedPreviewResponse {
+  pipeline_id: string;
+  pipeline_name: string;
+  original_shape: [number, number];
+  processed_shape: [number, number];
+  columns: string[];
+  preview_rows: Record<string, string | number | null>[];
+}

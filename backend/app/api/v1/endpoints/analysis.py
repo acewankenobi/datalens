@@ -130,3 +130,48 @@ async def export_script(analysis_id: str):
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+@router.get("/analysis/{analysis_id}/processed/preview")
+async def preview_processed_dataset(
+    analysis_id: str,
+    pipeline_id: str | None = None,
+    limit: int = 10
+):
+    record = AnalysisService.get_record(analysis_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Analysis ID not found.")
+    try:
+        processed_df, blueprint = AnalysisService.process_dataset(analysis_id, pipeline_id=pipeline_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    safe_limit = max(1, min(limit, 50))
+    preview_df = processed_df.head(safe_limit).round(4)
+    return {
+        "pipeline_id": blueprint.id,
+        "pipeline_name": blueprint.name,
+        "original_shape": list(record.df.shape),
+        "processed_shape": list(processed_df.shape),
+        "columns": list(processed_df.columns),
+        "preview_rows": preview_df.where(pd.notnull(preview_df), None).to_dict(orient="records"),
+    }
+
+@router.get("/analysis/{analysis_id}/export/processed-csv")
+async def export_processed_csv(
+    analysis_id: str,
+    pipeline_id: str | None = None
+):
+    record = AnalysisService.get_record(analysis_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Analysis ID not found.")
+    try:
+        processed_df, _ = AnalysisService.process_dataset(analysis_id, pipeline_id=pipeline_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    csv_content = processed_df.to_csv(index=False)
+    return Response(
+        content=csv_content,
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=processed_dataset.csv"}
+    )

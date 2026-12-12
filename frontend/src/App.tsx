@@ -206,14 +206,21 @@ export function App() {
           />
         )}
 
-        {analysisId && status === "COMPLETED" && recommendationData && (
-          <ExportPanel
-            analysisId={analysisId}
-            winningPipelineName={
-              recommendationData.decision.winning_pipeline_name
-            }
-          />
-        )}
+        {analysisId &&
+          status === "COMPLETED" &&
+          recommendationData &&
+          benchmarkData && (
+            <ExportPanel
+              analysisId={analysisId}
+              winningPipelineId={
+                recommendationData.decision.winning_pipeline_id
+              }
+              winningPipelineName={
+                recommendationData.decision.winning_pipeline_name
+              }
+              candidates={benchmarkData.candidates}
+            />
+          )}
       </main>
     </div>
   );

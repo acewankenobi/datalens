@@ -149,6 +149,19 @@ describe("DataLens Dashboard Flow", () => {
       if (url.includes("/api/v1/analysis/test-1234/recommendation")) {
         return new Response(JSON.stringify(mockRecommendation), { status: 200 });
       }
+      if (url.includes("/api/v1/analysis/test-1234/processed/preview")) {
+        return new Response(
+          JSON.stringify({
+            pipeline_id: "pipe_baseline",
+            pipeline_name: "Standard Baseline",
+            original_shape: [100, 4],
+            processed_shape: [100, 4],
+            columns: ["num_1", "target"],
+            preview_rows: [{ num_1: 0.1234, target: 1 }],
+          }),
+          { status: 200 }
+        );
+      }
       return new Response("Not Found", { status: 404 });
     });
 
@@ -199,5 +212,20 @@ describe("DataLens Dashboard Flow", () => {
       "href",
       "/api/v1/analysis/test-1234/export/script"
     );
+
+    const csvDownloadLink = screen.getByRole("link", {
+      name: /Download processed_dataset.csv/i,
+    });
+    expect(csvDownloadLink).toHaveAttribute(
+      "href",
+      "/api/v1/analysis/test-1234/export/processed-csv?pipeline_id=pipe_baseline"
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Process & Preview Data/i })
+    );
+    await waitFor(() => {
+      expect(screen.getByText(/Processed Preview — Standard Baseline/i)).toBeInTheDocument();
+    });
   });
 });

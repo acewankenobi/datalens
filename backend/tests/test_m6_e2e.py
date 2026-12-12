@@ -58,6 +58,22 @@ def test_benchmark_datasets_end_to_end(filename: str, task_type: str):
     assert export_res.status_code == 200
     assert "def build_datalens_pipeline()" in export_res.text
 
+    preview_res = client.get(
+        f"/api/v1/analysis/{analysis_id}/processed/preview?limit=5"
+    )
+    assert preview_res.status_code == 200
+    preview_data = preview_res.json()
+    assert preview_data["processed_shape"][0] == 300
+    assert len(preview_data["preview_rows"]) == 5
+    assert "target" in preview_data["columns"]
+
+    csv_res = client.get(
+        f"/api/v1/analysis/{analysis_id}/export/processed-csv"
+    )
+    assert csv_res.status_code == 200
+    assert "text/csv" in csv_res.headers["content-type"]
+    assert len(csv_res.text.strip().splitlines()) == 301
+
 
 def test_api_error_handling_paths():
     # 1. Unsupported file type
